@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscribe - Subscription Billing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .products-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .products-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .product-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .product-item:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+
+        .product-item.selected {
+            border-color: #667eea;
+            background-color: #f0f4ff;
+        }
+
+        .product-item input[type="checkbox"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .product-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .total-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .total-label {
+            font-size: 18px;
+        }
+
+        .total-amount {
+            color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin-top: 10px;
+        }
+
+        .error {
+            display: none;
+            background-color: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid #fcc;
+        }
+
+        .success {
+            display: none;
+            background-color: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid #cfc;
+        }
+
+        .loading-products {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Subscribe Now</h1>
+        <p class="subtitle">Choose your plan and complete your subscription</p>
+
+        <form id="subscribeForm">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your email">
+            </div>
+
+            <div class="products-section">
+                <label>Select Products</label>
+                <div id="productsList" class="products-list">
+                    <div class="loading-products">Loading products...</div>
+                </div>
+                <div id="createSampleSection" style="display: none; margin-top: 15px;">
+                    <button type="button" onclick="createSampleProducts()" style="background: #28a745; margin-top: 0;">
+                        Create Sample Products
+                    </button>
+                </div>
+            </div>
+
+            <div class="total-section">
+                <div class="total">
+                    <span class="total-label">Total:</span>
+                    <span class="total-amount" id="totalAmount">$0.00</span>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn">Proceed to Checkout</button>
+            <div class="loading" id="loading">Processing...</div>
+            <div class="error" id="error"></div>
+            <div class="success" id="success"></div>
+        </form>
+    </div>
+
+    <script>
+        let products = [];
+        let userId = null;
+
+        async function loadProducts() {
+            try {
+                const response = await fetch('/products');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                products = data.products || [];
+                renderProducts();
+            } catch (error) {
+                const productsList = document.getElementById('productsList');
+                productsList.innerHTML = `
+                    <div class="error">
+                        <strong>Failed to load products</strong><br>
+                        ${error.message || 'Unable to connect to the server. Please check:'}<br>
+                        <ul style="text-align: left; margin-top: 10px; padding-left: 20px;">
+                            <li>Database connection is configured correctly</li>
+                            <li>Products have been created in the database</li>
+                            <li>Server is running properly</li>
+                        </ul>
+                        <p style="margin-top: 10px;">You can create products using the API at <code>/products</code> endpoint.</p>
+                    </div>
+                `;
+                console.error('Error loading products:', error);
+            }
+        }
+
+        function renderProducts() {
+            const productsList = document.getElementById('productsList');
+            const createSampleSection = document.getElementById('createSampleSection');
+            
+            if (products.length === 0) {
+                productsList.innerHTML = `
+                    <div class="loading-products">
+                        <strong>No products available</strong><br>
+                        Click the button below to create sample products for testing.
+                    </div>
+                `;
+                createSampleSection.style.display = 'block';
+                return;
+            }
+            
+            createSampleSection.style.display = 'none';
+
+            productsList.innerHTML = products.map(product => `
+                <div class="product-item" onclick="toggleProduct(${product.id})">
+                    <input type="checkbox" id="product-${product.id}" value="${product.id}" 
+                        onclick="event.stopPropagation()" 
+                        onchange="updateTotal(); toggleHighlight(${product.id});">
+
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        ${product.description ? `<div class="product-description">${product.description}</div>` : ''}
+                        <div class="product-price">$${parseFloat(product.price).toFixed(2)}/month</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleProduct(productId) {
+            const checkbox = document.getElementById(`product-${productId}`);
+            checkbox.checked = !checkbox.checked;
+            updateTotal();
+            
+            const productItem = checkbox.closest('.product-item');
+            if (checkbox.checked) {
+                productItem.classList.add('selected');
+            } else {
+                productItem.classList.remove('selected');
+            }
+        }
+
+        function updateTotal() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            let total = 0;
+            checkboxes.forEach(checkbox => {
+                const productId = parseInt(checkbox.value);
+                const product = products.find(p => p.id === productId);
+                if (product) {
+                    total += parseFloat(product.price);
+                }
+            });
+            document.getElementById('totalAmount').textContent = `$${total.toFixed(2)}`;
+        }
+
+        document.getElementById('subscribeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const success = document.getElementById('success');
+            
+         
+            error.style.display = 'none';
+            success.style.display = 'none';
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const selectedProductIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+            
+            if (selectedProductIds.length === 0) {
+                error.textContent = 'Please select at least one product';
+                error.style.display = 'block';
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            
+            try {
+                let userResponse;
+                try {
+                    userResponse = await fetch('/users', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            full_name: fullName,
+                            email: email
+                        })
+                    });
+                } catch (err) {
+                    throw new Error('User with this email already exists. Please use a different email.');
+                }
+                
+                if (!userResponse.ok) {
+                    const errorData = await userResponse.json();
+                    throw new Error(errorData.detail || 'Failed to create user');
+                }
+                
+                const userData = await userResponse.json();
+                userId = userData.id;
+                
+            
+                const subscriptionResponse = await fetch('/subscriptions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        product_ids: selectedProductIds
+                    })
+                });
+                
+                if (!subscriptionResponse.ok) {
+                    const errorData = await subscriptionResponse.json();
+                    throw new Error(errorData.detail || 'Failed to create subscription');
+                }
+                
+                const subscriptionData = await subscriptionResponse.json();
+                
+            
+                if (subscriptionData.checkout_url) {
+                    window.location.href = subscriptionData.checkout_url;
+                } else {
+                    throw new Error('No checkout URL received');
+                }
+                
+            } catch (err) {
+                error.textContent = err.message || 'An error occurred. Please try again.';
+                error.style.display = 'block';
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+        
+        
+        async function createSampleProducts() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+            
+            try {
+                const response = await fetch('/products/sample', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to create sample products');
+                }
+                
+                const data = await response.json();
+                alert(`Success! Created ${data.products.length} sample products.`);
+                loadProducts(); // Reload products
+            } catch (error) {
+                alert('Error creating sample products: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        function toggleHighlight(productId) {
+        const checkbox = document.getElementById(`product-${productId}`);
+        const productItem = checkbox.closest('.product-item');
+    
+        if (checkbox.checked) {
+        productItem.classList.add('selected');
+        }   else {
+            productItem.classList.remove('selected');
+        }
+    }
+
+        loadProducts();
+    </script>
+</body>
+</html>
+
